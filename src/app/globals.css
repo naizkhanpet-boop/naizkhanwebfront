@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  background: #fbf6ee;
+  color: #5a3019;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Төлбөртэй frame-ийн хөдөлгөөн ---------- */
+@keyframes nz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nz-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes nz-float {
+  0% {
+    transform: translateY(0) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-150px) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes nz-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 127, 122, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(239, 127, 122, 0);
+  }
+}
+@keyframes nz-sweep {
+  0% {
+    transform: translateX(-120px) rotate(20deg);
+  }
+  55%,
+  100% {
+    transform: translateX(500px) rotate(20deg);
+  }
+}
+@keyframes nz-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 10px 2px rgba(245, 184, 61, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 24px 7px rgba(245, 184, 61, 0.85);
+  }
+}
+@keyframes nz-lost {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(192, 80, 74, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(192, 80, 74, 0);
+  }
+}
+@keyframes nz-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@layer utilities {
+  .nz-spin {
+    animation: nz-spin 4s linear infinite;
+  }
+  .nz-spin-slow {
+    animation: nz-spin 7s linear infinite;
+  }
+  .nz-twinkle {
+    animation: nz-twinkle 1.8s ease-in-out infinite;
+  }
+  .nz-float {
+    animation: nz-float 3.2s ease-in infinite;
+  }
+  .nz-pulse {
+    animation: nz-pulse 1.8s ease-out infinite;
+  }
+  .nz-sweep {
+    animation: nz-sweep 3.4s ease-in-out infinite;
+  }
+  .nz-glow {
+    animation: nz-glow 2.4s ease-in-out infinite;
+  }
+  .nz-lost {
+    animation: nz-lost 1.6s ease-out infinite;
+  }
+  .nz-bob {
+    animation: nz-bob 3s ease-in-out infinite;
+  }
+  .sr-only-nz {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nz-spin,
+  .nz-spin-slow,
+  .nz-twinkle,
+  .nz-float,
+  .nz-pulse,
+  .nz-sweep,
+  .nz-glow,
+  .nz-lost,
+  .nz-bob {
+    animation: none;
+  }
+}
+
+/* Form элементүүдийн нийтлэг загвар */
+@layer components {
+  .nz-input {
+    @apply w-full rounded-2xl border-2 border-line bg-cream px-4 py-3 text-[15px] font-bold text-brown-ink outline-none transition placeholder:text-brown-muted/60 focus:border-peach;
+  }
+  .nz-label {
+    @apply flex flex-col gap-2 text-[15px] font-black text-brown-ink;
+  }
+  .nz-btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-black transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .nz-btn-primary {
+    @apply nz-btn bg-berry text-white hover:bg-berry-dark;
+  }
+  .nz-btn-dark {
+    @apply nz-btn bg-brown text-white hover:bg-brown-ink;
+  }
+  .nz-btn-ghost {
+    @apply nz-btn border-2 border-brown-soft bg-white text-brown-ink hover:border-peach;
+  }
+  .nz-chip {
+    @apply inline-flex min-h-[40px] items-center gap-2 rounded-full border-2 border-line bg-white px-4 py-2 text-[15px] font-extrabold text-brown-ink transition hover:border-peach;
+  }
+  .nz-chip-active {
+    @apply border-berry bg-berry text-white hover:border-berry;
+  }
+  .nz-card {
+    @apply rounded-[26px] bg-white shadow-card transition hover:-translate-y-1;
+  }
+}
