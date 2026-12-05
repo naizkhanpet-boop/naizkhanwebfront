@@ -28,6 +28,7 @@ body {
     transform: scale(1.15);
   }
 }
+/* Зүрх дээшилнэ: frame-ийн өргөний 70% (cqw). cqw дэмждэггүй хуучин browser-т 150px */
 @keyframes nz-float {
   0% {
     transform: translateY(0) scale(0.5);
@@ -38,6 +39,7 @@ body {
   }
   100% {
     transform: translateY(-150px) scale(1.1);
+    transform: translateY(-70cqw) scale(1.1);
     opacity: 0;
   }
 }
@@ -50,13 +52,15 @@ body {
     box-shadow: 0 0 0 12px rgba(239, 127, 122, 0);
   }
 }
+/* Гялбаа: давхарга өөрийн өргөнөөр (= frame) зүүнээс баруун тийш бүрэн гадагш гарна,
+   дараа нь 45% хугацаанд нуугдмал хүлээнэ */
 @keyframes nz-sweep {
   0% {
-    transform: translateX(-120px) rotate(20deg);
+    transform: translateX(-100%);
   }
   55%,
   100% {
-    transform: translateX(500px) rotate(20deg);
+    transform: translateX(100%);
   }
 }
 @keyframes nz-glow {
@@ -87,6 +91,7 @@ body {
   }
 }
 
+/* "both" — animationDelay-ийн хугацаанд эхний keyframe-ийн байдлаар (нуугдмал) хүлээнэ */
 @layer utilities {
   .nz-spin {
     animation: nz-spin 4s linear infinite;
@@ -95,16 +100,18 @@ body {
     animation: nz-spin 7s linear infinite;
   }
   .nz-twinkle {
-    animation: nz-twinkle 1.8s ease-in-out infinite;
+    animation: nz-twinkle 1.8s ease-in-out infinite both;
   }
   .nz-float {
-    animation: nz-float 3.2s ease-in infinite;
+    animation: nz-float 3.2s ease-in infinite both;
   }
   .nz-pulse {
     animation: nz-pulse 1.8s ease-out infinite;
   }
   .nz-sweep {
-    animation: nz-sweep 3.4s ease-in-out infinite;
+    transform: translateX(-100%);
+    will-change: transform;
+    animation: nz-sweep 3.4s ease-in-out infinite both;
   }
   .nz-glow {
     animation: nz-glow 2.4s ease-in-out infinite;
@@ -131,11 +138,14 @@ body {
   .nz-twinkle,
   .nz-float,
   .nz-pulse,
-  .nz-sweep,
   .nz-glow,
   .nz-lost,
   .nz-bob {
     animation: none;
+  }
+  /* Хөдлөхгүй бол гялбаа зураг дээр хөшигдөж үлдэхгүйн тулд бүрэн нууна */
+  .nz-sweep {
+    display: none;
   }
 }
 

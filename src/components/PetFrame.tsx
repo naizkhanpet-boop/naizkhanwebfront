@@ -27,24 +27,33 @@ function Photo({ src, alt }: { src: string | null; alt: string }) {
   return <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover" />;
 }
 
+/**
+ * Гялбаа: эцэг элементийг бүтэн бүрхэх давхарга, дунд нь налуу гэрлийн зурвас.
+ * translateX(-100% → 100%) нь өөрийн өргөнөөр (= frame-ийн өргөн) хөдөлдөг тул
+ * ямар ч хэмжээнд зурвас бүрэн гадагш гарч алга болно. Эцэг нь overflow-hidden байх ёстой.
+ */
 const Sweep = ({ delay = '0s', tint = 'rgba(255,255,255,0.75)' }: { delay?: string; tint?: string }) => (
   <div
     aria-hidden="true"
-    className="nz-sweep pointer-events-none absolute -top-10 left-0 h-[140%] w-11"
-    style={{ background: `linear-gradient(90deg, rgba(255,255,255,0), ${tint}, rgba(255,255,255,0))`, animationDelay: delay }}
+    className="nz-sweep pointer-events-none absolute inset-0"
+    style={{
+      background: `linear-gradient(105deg, rgba(255,255,255,0) 42%, ${tint} 50%, rgba(255,255,255,0) 58%)`,
+      animationDelay: delay
+    }}
   />
 );
 
 /**
  * Зургийг сонгосон frame-ээр хүрээлнэ. Эцэг элемент нь өргөнийг өгнө, энэ нь квадрат.
  * Үнэгүй: paw, heart, cloud, ears, flower. Төлбөртэй (хөдөлгөөнтэй): gold, stars, rainbow, hearts, vip.
+ * Root нь container (inline-size) тул хөдөлгөөн cqw нэгжээр frame-ийн хэмжээнд тохирно.
  */
 export default function PetFrame({ frame, src, alt, compact = false, className = '' }: Props) {
   const deco = compact ? 0.8 : 1;
   const px = (n: number) => Math.round(n * deco);
 
   return (
-    <div className={`relative aspect-square w-full ${className}`}>
+    <div className={`relative aspect-square w-full [container-type:inline-size] ${className}`}>
       {frame === 'paw' && (
         <>
           <div className="absolute inset-0 overflow-hidden rounded-[24px] border-[8px] border-peach bg-white">
@@ -120,10 +129,7 @@ export default function PetFrame({ frame, src, alt, compact = false, className =
           <div className="absolute inset-[6%] overflow-hidden rounded-full bg-white">
             <Photo src={src} alt={alt} />
           </div>
-          {[
-            'left-0 top-0',
-            'bottom-0 right-0'
-          ].map((pos) => (
+          {['left-0 top-0', 'bottom-0 right-0'].map((pos) => (
             <svg key={pos} viewBox="0 0 24 24" width={px(36)} height={px(36)} aria-hidden="true" className={`absolute ${pos}`}>
               <g fill="#F6A5A0">
                 <circle cx="12" cy="6" r="4" />
@@ -162,7 +168,9 @@ export default function PetFrame({ frame, src, alt, compact = false, className =
           <div className="nz-glow absolute inset-0 overflow-hidden rounded-[24px] border-[8px] border-gold-pale bg-white">
             <Photo src={src} alt={alt} />
           </div>
-          <StarIcon size={px(28)} className="nz-twinkle absolute -left-2 -top-2.5 text-gold" />
+          <span className="nz-twinkle absolute -left-2 -top-2.5 text-gold">
+            <StarIcon size={px(28)} />
+          </span>
           <span className="nz-twinkle absolute -right-2.5 top-[20%] text-gold" style={{ animationDelay: '.6s' }}>
             <StarIcon size={px(20)} />
           </span>
@@ -211,7 +219,12 @@ export default function PetFrame({ frame, src, alt, compact = false, className =
             { left: '73%', size: 18, delay: '2.3s', color: 'text-[#F6A5A0]' },
             { left: '86%', size: 14, delay: '1.2s', color: 'text-white' }
           ].map((h) => (
-            <span key={h.left} className={`nz-float pointer-events-none absolute bottom-[8%] ${h.color}`} style={{ left: h.left, animationDelay: h.delay }}>
+            <span
+              key={h.left}
+              aria-hidden="true"
+              className={`nz-float pointer-events-none absolute bottom-[8%] ${h.color}`}
+              style={{ left: h.left, animationDelay: h.delay }}
+            >
               <HeartIcon size={px(h.size)} />
             </span>
           ))}
