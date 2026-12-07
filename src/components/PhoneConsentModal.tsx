@@ -22,7 +22,7 @@ function rememberConsent() {
 
 /**
  * "Утас харах" дарахад гарах анхааруулга (Зуслантай адил).
- * Naizkhan.love нь зөвхөн зар байршуулах платформ — худалдааны асуудалд хариуцлага хүлээхгүй.
+ * Naizkhan.shop нь зөвхөн зар байршуулах платформ — худалдааны асуудалд хариуцлага хүлээхгүй.
  */
 export default function PhoneConsentModal({ open, onAccept, onClose }: { open: boolean; onAccept: () => void; onClose: () => void }) {
   const acceptRef = useRef<HTMLButtonElement>(null);
@@ -68,8 +68,8 @@ export default function PhoneConsentModal({ open, onAccept, onClose }: { open: b
           Анхааруулга
         </h2>
         <p className="font-bold leading-relaxed">
-          Naizkhan.love нь зөвхөн <strong className="font-black">зар байршуулах</strong> платформ юм. Худалдаа, төлбөр тооцоо, амьтны эрүүл мэнд, бараа,
-          үйлчилгээний чанартай холбоотой аливаа асуудалд Naizkhan.love <strong className="font-black text-berry-dark">хариуцлага хүлээхгүй</strong>.
+          Naizkhan.shop нь зөвхөн <strong className="font-black">зар байршуулах</strong> платформ юм. Худалдаа, төлбөр тооцоо, амьтны эрүүл мэнд, бараа,
+          үйлчилгээний чанартай холбоотой аливаа асуудалд Naizkhan.shop <strong className="font-black text-berry-dark">хариуцлага хүлээхгүй</strong>.
         </p>
         <ul className="flex flex-col gap-2 rounded-2xl bg-cream p-4 text-sm font-bold">
           <li>• Урьдчилгаа мөнгө шилжүүлэхээс өмнө амьтан, барааг биечлэн үзээрэй.</li>

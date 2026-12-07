@@ -25,8 +25,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2.5 sm:px-6">
-        <Link href="/" className="shrink-0" aria-label="Naizkhan.love нүүр хуудас">
-          <Image src="/logo.png" alt="Naizkhan.love" width={96} height={64} priority className="h-14 w-auto object-contain" />
+        <Link href="/" className="shrink-0" aria-label="Naizkhan.shop нүүр хуудас">
+          <Image src="/logo.png" alt="Naizkhan.shop" width={96} height={64} priority className="h-14 w-auto object-contain" />
         </Link>
 
         <nav className="hidden flex-1 flex-wrap gap-1 lg:flex" aria-label="Үндсэн цэс">

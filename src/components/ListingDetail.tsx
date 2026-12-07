@@ -163,7 +163,7 @@ export default function ListingDetail({ listing }: { listing: Listing }) {
               </button>
             )}
             <p className="text-xs font-bold text-brown-muted">
-              Naizkhan.love нь зөвхөн зар байршуулах платформ. Худалдааны асуудалд хариуцлага хүлээхгүй.
+              Naizkhan.shop нь зөвхөн зар байршуулах платформ. Худалдааны асуудалд хариуцлага хүлээхгүй.
             </p>
           </div>
 

@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-black text-brown sm:text-4xl">Амьтны эрхийн дүрэм</h1>
-      <p className="font-bold text-brown-muted">Naizkhan.love нь амьтдад ээлтэй, итгэлтэй орчин байхыг зорьдог. Зар оруулахдаа дараах дүрмийг дагана уу.</p>
+      <p className="font-bold text-brown-muted">Naizkhan.shop нь амьтдад ээлтэй, итгэлтэй орчин байхыг зорьдог. Зар оруулахдаа дараах дүрмийг дагана уу.</p>
       <ol className="flex flex-col gap-3">
         {RULES.map((r, i) => (
           <li key={r} className="flex gap-4 rounded-3xl bg-white p-5 shadow-card">

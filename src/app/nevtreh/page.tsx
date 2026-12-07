@@ -12,7 +12,7 @@ type Mode = 'login' | 'register';
 
 const PIN_REGEX = /^\d{4}$/;
 // PIN мартсан хэрэглэгч хаашаа хандахыг энд бичнэ
-const SUPPORT_TEXT = 'PIN-ээ мартсан бол Naizkhan.love-ийн Facebook хуудсаар холбогдоорой.';
+const SUPPORT_TEXT = 'PIN-ээ мартсан бол Naizkhan.shop-ийн Facebook хуудсаар холбогдоорой.';
 
 function LoginInner() {
   const router = useRouter();
@@ -69,7 +69,7 @@ function LoginInner() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-14">
-      <Image src="/logo.png" alt="Naizkhan.love" width={180} height={120} className="h-28 w-auto" />
+      <Image src="/logo.png" alt="Naizkhan.shop" width={180} height={120} className="h-28 w-auto" />
       <div className="w-full rounded-[30px] bg-white p-7 shadow-card">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-gold-pale p-1" role="tablist">
           {(['login', 'register'] as const).map((m) => (

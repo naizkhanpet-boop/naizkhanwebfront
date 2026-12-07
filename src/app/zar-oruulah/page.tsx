@@ -30,7 +30,7 @@ interface CreateResult {
   firstFree?: boolean;
 }
 
-function Wizard() {
+function Wizard({ onNew }: { onNew: () => void }) {
   const sp = useSearchParams();
   const { user, token } = useAuth();
   const initialType = (['pet', 'product', 'service'].includes(sp.get('type') || '') ? sp.get('type') : 'pet') as ListingType;
@@ -71,6 +71,34 @@ function Wizard() {
   const isAdopt = isPet && category === 'adopt';
   const steps = isPet ? STEPS : STEPS.filter((s) => s !== 'Frame');
   const stepName = steps[step];
+
+  // Төрөлд хамаарах бүх талбарыг цэвэрлэнэ (дүүрэг, утас бүх төрөлд ижил тул үлдэнэ)
+  const resetDetails = () => {
+    setAnimal('dog');
+    setTitle('');
+    setBreed('');
+    setAgeValue('');
+    setAgeUnit('month');
+    setGender('');
+    setVaccinated(false);
+    setHasDocuments(false);
+    setPrice('');
+    setDescription('');
+    setImages([]);
+    setFrame('paw');
+    setAttrs({});
+    setError('');
+  };
+
+  const hasDetails = Boolean(title.trim() || price || description.trim() || breed.trim() || ageValue || images.length);
+
+  const changeType = (t: ListingType) => {
+    if (t === type) return;
+    if (hasDetails && !window.confirm(`${TYPE_LABELS[t]} рүү солих уу? Одоо оруулсан гарчиг, үнэ, тайлбар, зураг арилна.`)) return;
+    setType(t);
+    setCategory(t === 'pet' ? 'sale' : '');
+    resetDetails();
+  };
 
   // Төлбөрийн дүнг backend тооцно (шатлалтай үнэ, анхны үнэгүй зар, frame) — дэлгэц ба бодит төлбөр зөрөхгүй
   useEffect(() => {
@@ -179,6 +207,9 @@ function Wizard() {
           <Link href={`/zar/${result.listing.id}`} className="nz-btn-ghost">
             Зараа харах
           </Link>
+          <button type="button" className="nz-btn-ghost" onClick={onNew}>
+            Шинэ зар оруулах
+          </button>
           <Link href="/minii-zaruud" className="nz-btn-primary">
             Миний зарууд
           </Link>
@@ -238,11 +269,8 @@ function Wizard() {
                   <button
                     key={t}
                     type="button"
-                    onClick={() => {
-                      setType(t);
-                      setCategory(t === 'pet' ? 'sale' : '');
-                      setAttrs({});
-                    }}
+                    onClick={() => changeType(t)}
+                    aria-pressed={type === t}
                     className={`flex flex-col items-center gap-2 rounded-3xl border-2 p-4 font-black transition ${
                       type === t ? 'border-berry bg-coral-soft' : 'border-line bg-white hover:border-peach'
                     }`}
@@ -290,7 +318,10 @@ function Wizard() {
               <input
                 className="nz-input"
                 maxLength={80}
-                placeholder={isPet ? 'Жишээ нь: Голден ретривер гөлөг' : 'Жишээ нь: Нохойн хуурай тэжээл 3кг'}
+                autoComplete="off"
+                placeholder={
+                  isPet ? 'Жишээ нь: Голден ретривер гөлөг' : type === 'service' ? 'Жишээ нь: Пав Грүүминг салон' : 'Жишээ нь: Нохойн хуурай тэжээл 3кг'
+                }
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -299,14 +330,14 @@ function Wizard() {
               <>
                 <label className="nz-label">
                   Үүлдэр
-                  <input className="nz-input" maxLength={60} placeholder="Мэдэхгүй бол хоосон" value={breed} onChange={(e) => setBreed(e.target.value)} />
+                  <input className="nz-input" maxLength={60} autoComplete="off" placeholder="Мэдэхгүй бол хоосон" value={breed} onChange={(e) => setBreed(e.target.value)} />
                 </label>
                 <div className="nz-label">
                   Нас
                   <div className="flex gap-2">
                     <label className="flex-1">
                       <span className="sr-only-nz">Насны тоо</span>
-                      <input className="nz-input" inputMode="numeric" value={ageValue} onChange={(e) => setAgeValue(e.target.value.replace(/\D/g, '').slice(0, 3))} />
+                      <input className="nz-input" inputMode="numeric" autoComplete="off" value={ageValue} onChange={(e) => setAgeValue(e.target.value.replace(/\D/g, '').slice(0, 3))} />
                     </label>
                     <label>
                       <span className="sr-only-nz">Нэгж</span>
@@ -340,7 +371,7 @@ function Wizard() {
             {!isAdopt && (
               <label className="nz-label">
                 {type === 'service' ? 'Үнэ (₮-аас эхэлнэ, заавал биш)' : 'Үнэ (₮)'}
-                <input className="nz-input" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} />
+                <input className="nz-input" inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} />
               </label>
             )}
             <label className="nz-label">
@@ -363,6 +394,7 @@ function Wizard() {
               <textarea
                 className="nz-input min-h-[140px]"
                 maxLength={3000}
+                autoComplete="off"
                 placeholder={isPet ? 'Зан төлөв, хооллолт, эрүүл мэнд, яагаад зарж/үрчлүүлж байгаа гэх мэт' : 'Дэлгэрэнгүй мэдээлэл'}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -521,11 +553,30 @@ function FrameOption({
   );
 }
 
+/**
+ * Формыг бүрэн шинээр эхлүүлэх: key өөрчлөгдөхөд React Wizard-ийг шинээр үүсгэнэ.
+ * URL-ийн ?new= утга өөрчлөгдөх (header-ийн "Зар оруулах") эсвэл "Шинэ зар оруулах" товч дарахад цэвэрлэгдэнэ.
+ */
+function WizardHost() {
+  const sp = useSearchParams();
+  const [resetCount, setResetCount] = useState(0);
+  const formKey = `${sp.get('new') ?? ''}-${resetCount}`;
+  return (
+    <Wizard
+      key={formKey}
+      onNew={() => {
+        setResetCount((n) => n + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }}
+    />
+  );
+}
+
 export default function CreateListingPage() {
   return (
     <RequireAuth>
       <Suspense fallback={null}>
-        <Wizard />
+        <WizardHost />
       </Suspense>
     </RequireAuth>
   );

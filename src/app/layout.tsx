@@ -11,10 +11,10 @@ import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: { default: 'Naizkhan.love — Шинэ найзаа эндээс ол', template: '%s · Naizkhan.love' },
+  title: { default: 'Naizkhan.shop — Шинэ найзаа эндээс ол', template: '%s · Naizkhan.shop' },
   description: 'Нохой, муур болон бүх төрлийн тэжээвэр амьтныг зарах, үрчлэх, алга болсон найзаа хайх, амьтдын бараа, үйлчилгээ нэг дор.',
   icons: { icon: '/logo.png' },
-  openGraph: { images: ['/logo.png'], locale: 'mn_MN', siteName: 'Naizkhan.love' }
+  openGraph: { images: ['/logo.png'], locale: 'mn_MN', siteName: 'Naizkhan.shop' }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
