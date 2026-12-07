@@ -20,10 +20,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="mn">
-      <body className="min-h-screen bg-cream font-sans text-brown-ink">
+      {/* flex column + main flex-1 → агуулга богино үед footer доод талдаа үлдэнэ */}
+      <body className="flex min-h-screen flex-col bg-cream font-sans text-brown-ink">
         <AuthProvider>
           <Header />
-          <main>{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
         </AuthProvider>
       </body>

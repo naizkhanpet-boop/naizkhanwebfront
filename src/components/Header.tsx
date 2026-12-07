@@ -9,7 +9,7 @@ import { CloseIcon, MenuIcon, PlusIcon } from './Icons';
 
 const NAV = [
   { href: '/zaruud', label: 'Зарууд' },
-  { href: '/zaruud?category=adopt', label: 'Үрчлэх' },
+  { href: '/urchleh', label: 'Үрчлэх' },
   { href: '/alga-bolson', label: 'Алга болсон' },
   { href: '/baraa', label: 'Бараа' },
   { href: '/uilchilgee', label: 'Үйлчилгээ' }
@@ -20,10 +20,7 @@ export default function Header() {
   const { user, ready } = useAuth();
   const [open, setOpen] = useState(false);
 
-  const isActive = (href: string) => {
-    const base = href.split('?')[0];
-    return pathname === base || pathname.startsWith(`${base}/`);
-  };
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-line bg-paper/95 backdrop-blur">
@@ -37,8 +34,9 @@ export default function Header() {
             <Link
               key={n.href}
               href={n.href}
+              aria-current={isActive(n.href) ? 'page' : undefined}
               className={`rounded-full px-4 py-2.5 text-[15px] font-extrabold transition hover:text-berry ${
-                isActive(n.href) && !n.href.includes('?') ? 'bg-sand' : ''
+                isActive(n.href) ? 'bg-sand' : ''
               }`}
             >
               {n.label}
@@ -76,7 +74,13 @@ export default function Header() {
         <nav className="border-t-2 border-line bg-paper px-4 pb-4 pt-2 lg:hidden" aria-label="Гар утасны цэс">
           <div className="flex flex-col gap-1">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-base font-extrabold hover:bg-sand">
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(n.href) ? 'page' : undefined}
+                className={`rounded-2xl px-4 py-3 text-base font-extrabold hover:bg-sand ${isActive(n.href) ? 'bg-sand' : ''}`}
+              >
                 {n.label}
               </Link>
             ))}

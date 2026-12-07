@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import RequireAuth from '@/components/RequireAuth';
 import ImageUploader, { type UploadedImage } from '@/components/ImageUploader';
 import PetFrame from '@/components/PetFrame';
@@ -11,11 +11,24 @@ import { CheckIcon, PawIcon } from '@/components/Icons';
 import { ProductAttrFields, ServiceAttrFields } from '@/components/AttrFields';
 import { api, thumb } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { ANIMAL_LABELS, CATEGORY_LABELS, FRAME_LABELS, TYPE_LABELS, basePriceFor, formatPrice } from '@/lib/labels';
+import { ANIMAL_LABELS, CATEGORY_LABELS, FRAME_LABELS, TYPE_LABELS, formatPrice } from '@/lib/labels';
 import { DISTRICTS, FREE_FRAMES, MAX_IMAGES, PAID_FRAMES, PHONE_REGEX } from '@/lib/constants';
 import type { BankInfo, Frame, Listing, ListingAttrs, ListingType, Meta, Payment } from '@/lib/types';
 
 const STEPS = ['Төрөл', 'Мэдээлэл', 'Зураг', 'Frame', 'Төлбөр'];
+
+interface Quote {
+  amount: number;
+  breakdown: { label: string; amount: number }[];
+  firstFree: boolean;
+}
+
+interface CreateResult {
+  listing: Listing;
+  payment: Payment | null;
+  bank: BankInfo | null;
+  firstFree?: boolean;
+}
 
 function Wizard() {
   const sp = useSearchParams();
@@ -25,7 +38,7 @@ function Wizard() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [step, setStep] = useState(0);
   const [type, setType] = useState<ListingType>(initialType);
-  const [category, setCategory] = useState(initialType === 'pet' ? 'sale' : '');
+  const [category, setCategory] = useState(initialType === 'pet' ? (sp.get('category') === 'adopt' ? 'adopt' : 'sale') : '');
   const [animal, setAnimal] = useState('dog');
   const [title, setTitle] = useState('');
   const [breed, setBreed] = useState('');
@@ -43,7 +56,9 @@ function Wizard() {
   const [attrs, setAttrs] = useState<ListingAttrs>({});
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ listing: Listing; payment: Payment | null; bank: BankInfo | null } | null>(null);
+  const [result, setResult] = useState<CreateResult | null>(null);
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoteError, setQuoteError] = useState('');
 
   useEffect(() => {
     api<Meta>('/meta').then(setMeta).catch(() => setMeta(null));
@@ -57,12 +72,32 @@ function Wizard() {
   const steps = isPet ? STEPS : STEPS.filter((s) => s !== 'Frame');
   const stepName = steps[step];
 
-  const total = useMemo(() => {
-    if (!meta) return null;
-    const base = basePriceFor(type, category, meta.prices);
-    const frameFee = isPet ? Number(meta.prices.frames[frame as keyof Meta['prices']['frames']] || 0) : 0;
-    return { base, frameFee, sum: base + frameFee };
-  }, [meta, isAdopt, isPet, frame]);
+  // Төлбөрийн дүнг backend тооцно (шатлалтай үнэ, анхны үнэгүй зар, frame) — дэлгэц ба бодит төлбөр зөрөхгүй
+  useEffect(() => {
+    if (stepName !== 'Төлбөр' || !token) return;
+    let cancelled = false;
+    setQuote(null);
+    setQuoteError('');
+    api<Quote>('/listings/quote', {
+      method: 'POST',
+      token,
+      body: {
+        type,
+        category,
+        frame: isPet ? frame : 'paw',
+        price: isAdopt || !price ? null : Number(price)
+      }
+    })
+      .then((q) => {
+        if (!cancelled) setQuote(q);
+      })
+      .catch((e) => {
+        if (!cancelled) setQuoteError(e instanceof Error ? e.message : 'Үнэ тооцоолж чадсангүй');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [stepName, token, type, category, frame, price, isPet, isAdopt]);
 
   const validate = (): string => {
     if (stepName === 'Төрөл' && !category) return 'Ангиллаа сонгоно уу';
@@ -87,7 +122,7 @@ function Wizard() {
     setSubmitting(true);
     const ageMonths = ageValue ? Number(ageValue) * (ageUnit === 'year' ? 12 : 1) : null;
     try {
-      const d = await api<{ listing: Listing; payment: Payment | null; bank: BankInfo | null }>('/listings', {
+      const d = await api<CreateResult>('/listings', {
         method: 'POST',
         token,
         body: {
@@ -126,6 +161,9 @@ function Wizard() {
             <CheckIcon size={32} />
           </span>
           <h1 className="text-3xl font-black text-brown">Хүсэлт илгээгдлээ!</h1>
+          {result.firstFree && (
+            <p className="rounded-2xl bg-leaf-soft px-4 py-2 font-black text-leaf">Таны анхны зарыг үнэгүй байршууллаа</p>
+          )}
           <p className="font-bold text-brown-muted">
             {result.payment
               ? 'Доорх данс руу төлбөрөө шилжүүлнэ үү. Админ төлбөр болон зарыг шалгаад баталмагц нийтлэгдэнэ.'
@@ -150,6 +188,7 @@ function Wizard() {
   }
 
   const cover = images[0] ? thumb(images[0].url, 500) : null;
+  const days = meta?.prices.days ?? 30;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -158,11 +197,22 @@ function Wizard() {
         <p className="font-bold text-brown-muted">
           {meta
             ? type === 'pet'
-              ? `Амьтны зар ${meta.prices.days} хоног · ${formatPrice(meta.prices.listing)}${meta.prices.adopt === 0 ? ' · Үрчлүүлэх зар үнэгүй' : ''}`
-              : `${TYPE_LABELS[type]} ${meta.prices.days} хоног · ${formatPrice(type === 'product' ? meta.prices.product : meta.prices.service)}`
+              ? `Амьтны зар ${days} хоног · ${formatPrice(meta.prices.listing)} хүртэл · Үрчлүүлэх зар үнэгүй · Анхны зар үнэгүй`
+              : `${TYPE_LABELS[type]} ${days} хоног · ${formatPrice(type === 'product' ? meta.prices.product : meta.prices.service)} · Анхны зар үнэгүй`
             : ''}
         </p>
       </div>
+
+      <Link
+        href="/alga-bolson/shine"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-2 border-dashed border-coral bg-coral-soft px-5 py-4 transition hover:border-berry"
+      >
+        <span className="flex flex-col">
+          <span className="font-black text-brown">Амьтан алга болсон эсвэл олсон уу?</span>
+          <span className="text-sm font-bold text-brown-muted">Алга болсон / олдсон амьтны зар үргэлж үнэгүй, шууд нийтлэгдэнэ.</span>
+        </span>
+        <span className="font-black text-berry-dark">Үнэгүй мэдээлэх →</span>
+      </Link>
 
       <ol className="flex flex-wrap gap-2" aria-label="Алхмууд">
         {steps.map((s, i) => (
@@ -230,6 +280,11 @@ function Wizard() {
 
         {stepName === 'Мэдээлэл' && (
           <div className="grid gap-4 sm:grid-cols-2">
+            {isAdopt && (
+              <div className="rounded-2xl bg-gold-pale px-4 py-3 text-sm font-bold text-brown sm:col-span-2">
+                Үрчлүүлэх зар үнэгүй. Тайлбартаа үнэ, төлбөр бичсэн зарыг админ татгалзана. Нэг хүн зэрэг 3 хүртэл үрчлүүлэх зартай байх боломжтой.
+              </div>
+            )}
             <label className="nz-label sm:col-span-2">
               {type === 'service' ? 'Байгууллагын нэр' : type === 'product' ? 'Барааны нэр' : 'Гарчиг'}
               <input
@@ -372,26 +427,40 @@ function Wizard() {
                 {!isAdopt && price && <span className="font-black text-berry-dark">{formatPrice(Number(price))}</span>}
               </div>
             </div>
-            {total && (
+
+            {quote ? (
               <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-line p-4 font-bold">
-                <div className="flex justify-between">
-                  <span className="text-brown-muted">
-                    {TYPE_LABELS[type]} байршуулах ({meta?.prices.days} хоног)
-                  </span>
-                  <span>{total.base ? formatPrice(total.base) : 'Үнэгүй'}</span>
-                </div>
-                {total.frameFee > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-brown-muted">Frame: {FRAME_LABELS[frame]}</span>
-                    <span>{formatPrice(total.frameFee)}</span>
+                {quote.firstFree && (
+                  <p className="mb-1 flex items-center gap-2 rounded-xl bg-leaf-soft px-3 py-2 text-sm font-black text-leaf">
+                    <CheckIcon size={18} />
+                    Таны анхны зар үнэгүй!
+                  </p>
+                )}
+                {quote.breakdown.length === 0 && (
+                  <div className="flex justify-between gap-3">
+                    <span className="text-brown-muted">
+                      {TYPE_LABELS[type]} байршуулах ({days} хоног)
+                    </span>
+                    <span>Үнэгүй</span>
                   </div>
                 )}
+                {quote.breakdown.map((b) => (
+                  <div key={b.label} className="flex justify-between gap-3">
+                    <span className="text-brown-muted">{b.label}</span>
+                    <span>{b.amount ? formatPrice(b.amount) : 'Үнэгүй'}</span>
+                  </div>
+                ))}
                 <div className="mt-1 flex justify-between border-t-2 border-line pt-2 text-lg font-black">
                   <span>Нийт</span>
-                  <span className="text-berry-dark">{total.sum ? formatPrice(total.sum) : 'Үнэгүй'}</span>
+                  <span className="text-berry-dark">{quote.amount ? formatPrice(quote.amount) : 'Үнэгүй'}</span>
                 </div>
               </div>
+            ) : quoteError ? (
+              <p className="rounded-2xl bg-coral-soft px-4 py-3 font-bold text-berry-dark">{quoteError}</p>
+            ) : (
+              <p className="font-bold text-brown-muted">Үнэ тооцоолж байна...</p>
             )}
+
             <p className="text-sm font-bold text-brown-muted">
               Таны зар админы шалгалтын дараа нийтлэгдэнэ. Илгээх товч дарснаар та{' '}
               <Link href="/duren" className="underline">
